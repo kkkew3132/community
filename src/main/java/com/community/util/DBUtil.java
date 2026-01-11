@@ -26,7 +26,6 @@ public class DBUtil {
             throw new RuntimeException("数据库连接池初始化失败", e);
         }
     }
-
     public static Connection getConnection() throws SQLException {
         return dataSource.getConnection();
     }
