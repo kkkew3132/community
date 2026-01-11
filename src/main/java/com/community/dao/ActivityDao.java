@@ -27,7 +27,6 @@ public class ActivityDao {
             pstmt.setInt(8, activity.getMaxParticipants());
             pstmt.setString(9, activity.getStatus());
             int rows = pstmt.executeUpdate();
-
             if (rows > 0) {
                 ResultSet rs = pstmt.getGeneratedKeys();
                 if (rs.next()) {
