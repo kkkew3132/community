@@ -1,0 +1,106 @@
+@startuml
+' 智能社区服务平台数据库关系图
+' 生成时间: 2026-01-11
+' 简化版：只展示核心表和关键字段
+
+' 设置图表方向
+left to right direction
+
+' 设置样式
+skinparam linetype ortho
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 10
+skinparam class {
+    BackgroundColor white
+    BorderColor #333333
+    ArrowColor #666666
+    HeaderBackgroundColor #4CAF50
+    HeaderTextColor white
+}
+
+' 核心表 - 用户表
+class users {
+    + id : INT (PK, AUTO_INCREMENT)
+    + username : VARCHAR(50) (UNIQUE)
+    + role : ENUM('resident', 'property', 'service')
+    + real_name : VARCHAR(50)
+    + phone : VARCHAR(20)
+}
+
+' 核心表 - 报修表
+class repairs {
+    + id : INT (PK, AUTO_INCREMENT)
+    + user_id : INT (FK)
+    + title : VARCHAR(200)
+    + status : ENUM('pending', 'processing', 'completed', 'cancelled')
+    + handler_id : INT (FK)
+}
+
+' 核心表 - 物业费用表
+class property_fees {
+    + id : INT (PK, AUTO_INCREMENT)
+    + user_id : INT (FK)
+    + fee_type : VARCHAR(50)
+    + amount : DECIMAL(10,2)
+    + status : ENUM('unpaid', 'paid', 'overdue')
+}
+
+' 核心表 - 活动表
+class activities {
+    + id : INT (PK, AUTO_INCREMENT)
+    + organizer_id : INT (FK)
+    + title : VARCHAR(200)
+    + status : ENUM('upcoming', 'ongoing', 'completed', 'cancelled')
+    + start_time : TIMESTAMP
+    + end_time : TIMESTAMP
+}
+
+' 核心表 - 邻里圈动态表
+class community_posts {
+    + id : INT (PK, AUTO_INCREMENT)
+    + user_id : INT (FK)
+    + content : TEXT
+    + likes : INT
+    + comments_count : INT
+}
+
+' 核心表 - 评论表
+class comments {
+    + id : INT (PK, AUTO_INCREMENT)
+    + post_id : INT (FK)
+    + user_id : INT (FK)
+    + content : TEXT
+    + parent_id : INT (FK)
+}
+
+' 核心表 - 活动报名表
+class activity_registrations {
+    + id : INT (PK, AUTO_INCREMENT)
+    + activity_id : INT (FK)
+    + user_id : INT (FK)
+    + status : ENUM('registered', 'checked_in', 'cancelled')
+}
+
+' 核心表 - 通知表
+class notifications {
+    + id : INT (PK, AUTO_INCREMENT)
+    + user_id : INT (FK)
+    + title : VARCHAR(200)
+    + content : TEXT
+    + is_read : TINYINT(1)
+}
+
+' 定义关系
+users ||--o{ repairs : "1..*" (用户报修)
+users ||--o{ repairs : "0..*" (处理人)
+users ||--o{ property_fees : "1..*" (物业费用)
+users ||--o{ activities : "1..*" (组织活动)
+users ||--o{ community_posts : "1..*" (发布动态)
+users ||--o{ comments : "1..*" (发表评论)
+users ||--o{ activity_registrations : "1..*" (报名活动)
+users ||--o{ notifications : "0..*" (接收通知)
+community_posts ||--o{ comments : "1..*" (动态评论)
+comments ||--o{ comments : "0..*" (回复评论)
+activities ||--o{ activity_registrations : "1..*" (活动报名)
+
+@enduml

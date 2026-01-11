@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邻里圈 - 智能社区服务平台</title>
+    <link href="../../assets/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../../assets/css/remixicon.css" rel="stylesheet">
+    <link href="../../assets/css/style.css" rel="stylesheet">
+    <style>
+        .post-card {
+            transition: all 0.3s ease;
+        }
+        .post-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .post-images {
+            display: grid;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .post-images.single {
+            grid-template-columns: 1fr;
+        }
+        .post-images.double {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .post-images.multiple {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        .post-images img {
+            height: 200px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .post-actions {
+            border-top: 1px solid #e9ecef;
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+        .action-btn {
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 5px 15px;
+            transition: color 0.3s;
+        }
+        .action-btn:hover {
+            color: #0d6efd;
+        }
+        .action-btn.active {
+            color: #0d6efd;
+        }
+        .comment-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .publish-box {
+            position: sticky;
+            top: 80px;
+        }
+    </style>
+</head>
+<body>
+    <div id="layout-wrapper">
+        <!-- 顶部导航栏 -->
+        <header id="page-topbar" class="navbar-header">
+            <div class="layout-width">
+                <div class="navbar-header">
+                    <div class="d-flex">
+                        <div class="navbar-brand-box">
+                            <a href="../../dashboard.html" class="logo">
+                                <span class="logo-txt">智能社区</span>
+                            </a>
+                        </div>
+                        <button type="button" class="btn btn-sm px-3 fs-16 header-item vertical-menu-btn">
+                            <i class="ri-menu-2-line"></i>
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="dropdown ms-sm-3 header-item topbar-user">
+                            <button type="button" class="btn" data-bs-toggle="dropdown">
+                                <span class="d-flex align-items-center">
+                                    <img class="rounded-circle header-profile-user" src="../../assets/images/avatar-default.png" alt="用户头像">
+                                    <span class="text-start ms-xl-2">
+                                        <span class="d-none d-xl-inline-block ms-1 fw-medium user-name-text" id="userName">用户</span>
+                                    </span>
+                                </span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" href="../user/profile.html"><i class="ri-user-line"></i> 个人资料</a>
+                                <a class="dropdown-item" href="#" onclick="logout()"><i class="ri-logout-box-line"></i> 退出登录</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="app-menu navbar-menu">
+
+            <div id="scrollbar">
+                <div class="container-fluid">
+                    <ul class="navbar-nav" id="navbar-nav">
+                        <li class="menu-title"><span>菜单</span></li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link active" href="dashboard.html">
+                                <i class="ri-dashboard-2-line"></i> <span>首页</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-title"><i class="ri-more-fill"></i> <span>社区服务</span></li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="pages/service/repair.html">
+                                <i class="ri-tools-line"></i> <span>报修服务</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="pages/service/property-fee.html">
+                                <i class="ri-money-dollar-circle-line"></i> <span>物业缴费</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="pages/service/parking.html">
+                                <i class="ri-parking-box-line"></i> <span>停车管理</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="pages/service/visitor.html">
+                                <i class="ri-user-add-line"></i> <span>访客登记</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-title"><i class="ri-more-fill"></i> <span>社区互动</span></li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="pages/community/posts.html">
+                                <i class="ri-chat-3-line"></i> <span>邻里圈</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="pages/community/marketplace.html">
+                                <i class="ri-shopping-bag-line"></i> <span>二手市场</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="pages/community/skills.html">
+                                <i class="ri-hand-heart-line"></i> <span>技能交换</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="pages/community/lost-found.html">
+                                <i class="ri-search-eye-line"></i> <span>失物招领</span>
+                            </a>
+                        </li>
+
+                        <li class="menu-title"><i class="ri-more-fill"></i> <span>活动中心</span></li>
+                        <li class="nav-item">
+                            <a class="nav-link menu-link" href="pages/activity/list.html">
+                                <i class="ri-calendar-event-line"></i> <span>活动列表</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    <!-- 页面标题 -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                                <h4 class="mb-sm-0">邻里圈</h4>
+                                <div class="page-title-right">
+                                    <ol class="breadcrumb m-0">
+                                        <li class="breadcrumb-item"><a href="../../dashboard.html">首页</a></li>
+                                        <li class="breadcrumb-item active">邻里圈</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- 动态列表 -->
+                        <div class="col-lg-8">
+                            <div id="postsList"></div>
+                        </div>
+
+                        <!-- 发布框 -->
+                        <div class="col-lg-4">
+                            <div class="card publish-box">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">发布动态</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form id="publishForm">
+                                        <div class="mb-3">
+                                            <textarea class="form-control" id="postContent" rows="5" placeholder="分享你的生活..." required></textarea>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">上传图片</label>
+                                            <input type="file" class="form-control" id="postImages" multiple accept="image/*">
+                                            <div id="imagePreview" class="mt-2"></div>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            <i class="ri-send-plane-line me-1"></i> 发布
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 页脚 -->
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-sm-6">© 2024 智能社区服务平台</div>
+                        <div class="col-sm-6">
+                            <div class="text-sm-end d-none d-sm-block">Design & Develop by Community Team</div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- 评论模态框 -->
+    <div class="modal fade" id="commentModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">评论</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="commentsList" class="mb-3" style="max-height: 400px; overflow-y: auto;"></div>
+                    <form id="commentForm">
+                        <input type="hidden" id="commentPostId">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="commentContent" placeholder="写下你的评论..." required>
+                            <button type="submit" class="btn btn-primary">发送</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script src="../../assets/js/sidebar.js"></script>
+    <script src="../../assets/js/user-info.js"></script>
+    <script>
+        let currentUser = null;
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadPosts();
+        });
+
+        // 检查认证
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            if (!token || !user) {
+                window.location.href = '../../index.html';
+                return;
+            }
+            currentUser = JSON.parse(user);
+            document.getElementById('userName').textContent = currentUser.realName || currentUser.username;
+        }
+
+        // 加载动态列表
+        async function loadPosts() {
+            try {
+                const response = await fetch('/smart-community/api/community/list', {
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    displayPosts(result.data);
+                } else {
+                    showToast(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('加载失败:', error);
+                showToast('加载失败', 'error');
+            }
+        }
+
+        // 显示动态列表
+        function displayPosts(posts) {
+            const container = document.getElementById('postsList');
+            if (posts.length === 0) {
+                container.innerHTML = '<div class="card"><div class="card-body text-center py-5"><p class="text-muted">暂无动态</p></div></div>';
+                return;
+            }
+
+            container.innerHTML = posts.map(post => `
+                <div class="card post-card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="${post.userAvatar || '../../assets/images/avatar-default.png'}" 
+                                 class="rounded-circle" width="40" height="40" alt="用户头像">
+                            <div class="ms-3 flex-grow-1">
+                                <h6 class="mb-0">${post.userName || '匿名用户'}</h6>
+                                <small class="text-muted">${formatTime(post.createdAt)}</small>
+                            </div>
+                            ${post.userId === currentUser.id ? `
+                                <button class="btn btn-sm btn-soft-danger" onclick="deletePost(${post.id})">
+                                    <i class="ri-delete-bin-line"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                        <p class="mb-2">${post.content}</p>
+                        ${post.images ? renderImages(post.images) : ''}
+                        <div class="post-actions">
+                            <button class="action-btn" onclick="likePost(${post.id})">
+                                <i class="ri-thumb-up-line"></i> ${post.likes || 0}
+                            </button>
+                            <button class="action-btn" onclick="showComments(${post.id})">
+                                <i class="ri-chat-3-line"></i> ${post.commentsCount || 0}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染图片
+        function renderImages(images) {
+            const imageArray = images.split(',').filter(img => img);
+            if (imageArray.length === 0) return '';
+            
+            const gridClass = imageArray.length === 1 ? 'single' : imageArray.length === 2 ? 'double' : 'multiple';
+            return `
+                <div class="post-images ${gridClass}">
+                    ${imageArray.map(img => `<img src="${img}" alt="图片" onclick="viewImage('${img}')">`).join('')}
+                </div>
+            `;
+        }
+
+        // 发布动态
+        document.getElementById('publishForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const content = document.getElementById('postContent').value;
+            const files = document.getElementById('postImages').files;
+            
+            let images = '';
+            if (files.length > 0) {
+                images = await uploadImages(files);
+                console.log(images)
+            }
+
+            try {
+                const response = await fetch('/smart-community/api/community/publish', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: JSON.stringify({ content, images })
+                });
+                
+                const result = await response.json();
+                if (result.code === 200) {
+                    showToast('发布成功', 'success');
+                    document.getElementById('publishForm').reset();
+                    document.getElementById('imagePreview').innerHTML = '';
+                    loadPosts();
+                } else {
+                    showToast(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('发布失败:', error);
+                showToast('发布失败', 'error');
+            }
+        });
+
+        // 上传图片
+        async function uploadImages(files) {
+            const formData = new FormData();
+            for (let file of files) {
+                formData.append('files', file);
+            }
+
+            try {
+                const response = await fetch('/smart-community/api/upload', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: formData
+                });
+                const result = await response.json();
+                if (result.code === 200) {
+                    return result.data.urls.join(',');
+                }
+            } catch (error) {
+                console.error('上传失败:', error);
+            }
+            return '';
+        }
+
+        // 点赞
+        async function likePost(postId) {
+            try {
+                const response = await fetch('/smart-community/api/community/like', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: JSON.stringify({ postId })
+                });
+                
+                const result = await response.json();
+                if (result.code === 200) {
+                    loadPosts();
+                } else {
+                    showToast(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('点赞失败:', error);
+            }
+        }
+
+        // 显示评论
+        async function showComments(postId) {
+            document.getElementById('commentPostId').value = postId;
+            
+            try {
+                const response = await fetch(`/smart-community/api/community/comments?postId=${postId}`, {
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    displayComments(result.data);
+                    new bootstrap.Modal(document.getElementById('commentModal')).show();
+                }
+            } catch (error) {
+                console.error('加载评论失败:', error);
+            }
+        }
+
+        // 显示评论列表
+        function displayComments(comments) {
+            const container = document.getElementById('commentsList');
+            if (comments.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">暂无评论</p>';
+                return;
+            }
+
+            container.innerHTML = comments.map(comment => `
+                <div class="comment-item">
+                    <div class="d-flex align-items-start">
+                        <img src="${comment.userAvatar || '../../assets/images/avatar-default.png'}" 
+                             class="rounded-circle me-2" width="32" height="32" alt="用户头像">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">${comment.userName || '匿名用户'}</h6>
+                            <p class="mb-1">${comment.content}</p>
+                            <small class="text-muted">${formatTime(comment.createdAt)}</small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 提交评论
+        document.getElementById('commentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const postId = document.getElementById('commentPostId').value;
+            const content = document.getElementById('commentContent').value;
+
+            try {
+                const response = await fetch('/smart-community/api/community/comment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    },
+                    body: JSON.stringify({ postId: parseInt(postId), content })
+                });
+                
+                const result = await response.json();
+                if (result.code === 200) {
+                    document.getElementById('commentContent').value = '';
+                    showComments(postId);
+                    loadPosts();
+                } else {
+                    showToast(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('评论失败:', error);
+                showToast('评论失败', 'error');
+            }
+        });
+
+        // 删除动态
+        async function deletePost(postId) {
+            if (!confirm('确定要删除这条动态吗？')) return;
+
+            try {
+                const response = await fetch(`/smart-community/api/community/post?id=${postId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+                
+                const result = await response.json();
+                if (result.code === 200) {
+                    showToast('删除成功', 'success');
+                    loadPosts();
+                } else {
+                    showToast(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('删除失败:', error);
+                showToast('删除失败', 'error');
+            }
+        }
+
+        // 加载我的动态
+        async function loadMyPosts() {
+            try {
+                const response = await fetch('/smart-community/api/community/my-posts', {
+                    headers: {
+                        'Authorization': 'Bearer ' + localStorage.getItem('token')
+                    }
+                });
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    displayPosts(result.data);
+                } else {
+                    showToast(result.message, 'error');
+                }
+            } catch (error) {
+                console.error('加载失败:', error);
+            }
+        }
+
+        // 格式化时间
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+            if (diff < 604800000) return Math.floor(diff / 86400000) + '天前';
+            
+            return date.toLocaleDateString('zh-CN');
+        }
+
+        // 查看图片
+        function viewImage(url) {
+            window.open(url, '_blank');
+        }
+
+        // 显示提示
+        function showToast(message, type) {
+            alert(message);
+        }
+
+        // 退出登录
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '../../index.html';
+        }
+
+        // 图片预览
+        document.getElementById('postImages').addEventListener('change', function(e) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+            
+            for (let file of e.target.files) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.width = '100px';
+                    img.style.height = '100px';
+                    img.style.objectFit = 'cover';
+                    img.style.borderRadius = '8px';
+                    img.style.marginRight = '10px';
+                    preview.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+</body>
+</html>

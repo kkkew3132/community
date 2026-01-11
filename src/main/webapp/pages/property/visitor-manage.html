@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>访客管理 - 智能社区服务平台</title>
+    <link href="../../assets/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../../assets/css/remixicon.css" rel="stylesheet">
+    <link href="../../assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <div id="layout-wrapper">
+        <!-- 顶部导航栏 -->
+        <header id="page-topbar" class="navbar-header">
+            <div class="layout-width">
+                <div class="navbar-header">
+                    <div class="d-flex">
+                        <div class="navbar-brand-box">
+                            <a href="../../dashboard.html" class="logo">
+                                <span class="logo-txt">智能社区</span>
+                            </a>
+                        </div>
+                        <button type="button" class="btn btn-sm px-3 fs-16 header-item vertical-menu-btn">
+                            <i class="ri-menu-2-line"></i>
+                        </button>
+                    </div>
+
+                    <div class="d-flex align-items-center">
+                        <div class="dropdown ms-sm-3 header-item topbar-user">
+                            <button type="button" class="btn" data-bs-toggle="dropdown">
+                                <span class="d-flex align-items-center">
+                                    <img class="rounded-circle header-profile-user" src="../../assets/images/avatar-default.png" alt="用户头像">
+                                    <span class="text-start ms-xl-2">
+                                        <span class="d-none d-xl-inline-block ms-1 fw-medium user-name-text" id="userName">用户</span>
+                                    </span>
+                                </span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" href="../user/profile.html"><i class="ri-user-line text-muted fs-16 align-middle me-1"></i> 个人资料</a>
+                                <a class="dropdown-item" href="#" onclick="logout()"><i class="ri-logout-box-line text-muted fs-16 align-middle me-1"></i> 退出登录</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 侧边栏 -->
+        <div class="app-menu navbar-menu">
+            <div id="scrollbar">
+                <div class="container-fluid">
+                    <ul class="navbar-nav" id="navbar-nav"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主内容区 -->
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    <!-- 页面标题 -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                                <h4 class="mb-sm-0">访客管理</h4>
+                                <div class="page-title-right">
+                                    <ol class="breadcrumb m-0">
+                                        <li class="breadcrumb-item"><a href="../../dashboard.html">首页</a></li>
+                                        <li class="breadcrumb-item active">访客管理</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 统计卡片 -->
+                    <div class="row">
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card card-animate">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <p class="text-uppercase fw-medium text-muted mb-0">待审批</p>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-end justify-content-between mt-4">
+                                        <div>
+                                            <h4 class="fs-22 fw-semibold ff-secondary mb-4">
+                                                <span class="counter-value" id="pendingCount">0</span>
+                                            </h4>
+                                        </div>
+                                        <div class="avatar-sm flex-shrink-0">
+                                            <span class="avatar-title bg-warning-subtle rounded fs-3">
+                                                <i class="ri-time-line text-warning"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card card-animate">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <p class="text-uppercase fw-medium text-muted mb-0">已通过</p>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-end justify-content-between mt-4">
+                                        <div>
+                                            <h4 class="fs-22 fw-semibold ff-secondary mb-4">
+                                                <span class="counter-value" id="approvedCount">0</span>
+                                            </h4>
+                                        </div>
+                                        <div class="avatar-sm flex-shrink-0">
+                                            <span class="avatar-title bg-success-subtle rounded fs-3">
+                                                <i class="ri-check-line text-success"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card card-animate">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <p class="text-uppercase fw-medium text-muted mb-0">已完成</p>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-end justify-content-between mt-4">
+                                        <div>
+                                            <h4 class="fs-22 fw-semibold ff-secondary mb-4">
+                                                <span class="counter-value" id="completedCount">0</span>
+                                            </h4>
+                                        </div>
+                                        <div class="avatar-sm flex-shrink-0">
+                                            <span class="avatar-title bg-info-subtle rounded fs-3">
+                                                <i class="ri-checkbox-circle-line text-info"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card card-animate">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <p class="text-uppercase fw-medium text-muted mb-0">总访客</p>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-end justify-content-between mt-4">
+                                        <div>
+                                            <h4 class="fs-22 fw-semibold ff-secondary mb-4">
+                                                <span class="counter-value" id="totalCount">0</span>
+                                            </h4>
+                                        </div>
+                                        <div class="avatar-sm flex-shrink-0">
+                                            <span class="avatar-title bg-primary-subtle rounded fs-3">
+                                                <i class="ri-user-add-line text-primary"></i>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 访客列表 -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header align-items-center d-flex">
+                                    <h4 class="card-title mb-0 flex-grow-1">访客列表</h4>
+                                    <div class="flex-shrink-0">
+                                        <select class="form-select form-select-sm" id="statusFilter">
+                                            <option value="">全部状态</option>
+                                            <option value="pending">待审批</option>
+                                            <option value="approved">已通过</option>
+                                            <option value="rejected">已拒绝</option>
+                                            <option value="completed">已完成</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table align-middle table-nowrap mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>被访人</th>
+                                                    <th>访客姓名</th>
+                                                    <th>联系电话</th>
+                                                    <th>来访事由</th>
+                                                    <th>来访时间</th>
+                                                    <th>状态</th>
+                                                    <th>操作</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="visitorList">
+                                                <tr>
+                                                    <td colspan="7" class="text-center text-muted py-4">
+                                                        <i class="ri-inbox-line fs-1 d-block mb-2"></i>
+                                                        加载中...
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 页脚 -->
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            © 2024 智能社区服务平台
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="text-sm-end d-none d-sm-block">
+                                Design & Develop by Community Team
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="../../assets/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script src="../../assets/js/sidebar.js"></script>
+    <script src="../../assets/js/user-info.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAllVisitors();
+            loadStatistics();
+        });
+
+        // 加载所有访客
+        async function loadAllVisitors() {
+            const status = document.getElementById('statusFilter').value;
+            const url = status ? `/visitor/all?status=${status}` : '/visitor/all';
+            
+            const result = await apiRequest(url);
+            
+            if (result && result.code === 200) {
+                const tbody = document.getElementById('visitorList');
+                const visitors = result.data;
+
+                if (visitors.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="ri-inbox-line fs-1 d-block mb-2"></i>
+                                暂无访客记录
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = visitors.map(visitor => `
+                    <tr>
+                        <td>
+                            <div>${visitor.userName || '未知'}</div>
+                            <small class="text-muted">${visitor.userPhone || ''}</small>
+                        </td>
+                        <td>${visitor.visitorName}</td>
+                        <td>${visitor.visitorPhone}</td>
+                        <td>${visitor.visitReason || '-'}</td>
+                        <td>${formatDateTime(visitor.visitDate)}</td>
+                        <td>${getStatusBadge(visitor.status)}</td>
+                        <td>
+                            ${visitor.status === 'pending' ? `
+                                <button class="btn btn-sm btn-soft-success me-1" onclick="approveVisitor(${visitor.id})">
+                                    <i class="ri-check-line"></i> 通过
+                                </button>
+                                <button class="btn btn-sm btn-soft-danger" onclick="rejectVisitor(${visitor.id})">
+                                    <i class="ri-close-line"></i> 拒绝
+                                </button>
+                            ` : visitor.status === 'approved' && !visitor.leaveDate ? `
+                                <button class="btn btn-sm btn-soft-info" onclick="markLeave(${visitor.id})">
+                                    <i class="ri-logout-box-line"></i> 登记离开
+                                </button>
+                            ` : `
+                                <span class="text-muted">-</span>
+                            `}
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // 加载统计数据
+        async function loadStatistics() {
+            const result = await apiRequest('/visitor/all');
+            
+            if (result && result.code === 200) {
+                const visitors = result.data;
+                const pending = visitors.filter(v => v.status === 'pending').length;
+                const approved = visitors.filter(v => v.status === 'approved').length;
+                const completed = visitors.filter(v => v.status === 'completed').length;
+                
+                document.getElementById('pendingCount').textContent = pending;
+                document.getElementById('approvedCount').textContent = approved;
+                document.getElementById('completedCount').textContent = completed;
+                document.getElementById('totalCount').textContent = visitors.length;
+            }
+        }
+
+        // 通过审批
+        async function approveVisitor(id) {
+            if (!confirm('确定通过此访客申请吗？')) return;
+
+            const result = await apiRequest('/visitor/approve', {
+                method: 'PUT',
+                body: JSON.stringify({ id })
+            });
+
+            if (result && result.code === 200) {
+                showToast('审批通过', 'success');
+                loadAllVisitors();
+                loadStatistics();
+            } else {
+                showToast(result ? result.message : '操作失败', 'danger');
+            }
+        }
+
+        // 拒绝审批
+        async function rejectVisitor(id) {
+            if (!confirm('确定拒绝此访客申请吗？')) return;
+
+            const result = await apiRequest('/visitor/reject', {
+                method: 'PUT',
+                body: JSON.stringify({ id })
+            });
+
+            if (result && result.code === 200) {
+                showToast('已拒绝', 'success');
+                loadAllVisitors();
+                loadStatistics();
+            } else {
+                showToast(result ? result.message : '操作失败', 'danger');
+            }
+        }
+
+        // 登记离开
+        async function markLeave(id) {
+            if (!confirm('确定访客已离开吗？')) return;
+
+            const result = await apiRequest('/visitor/leave', {
+                method: 'PUT',
+                body: JSON.stringify({ id })
+            });
+
+            if (result && result.code === 200) {
+                showToast('登记成功', 'success');
+                loadAllVisitors();
+                loadStatistics();
+            } else {
+                showToast(result ? result.message : '操作失败', 'danger');
+            }
+        }
+
+        function getStatusBadge(status) {
+            const map = {
+                'pending': '<span class="badge bg-warning-subtle text-warning">待审批</span>',
+                'approved': '<span class="badge bg-success-subtle text-success">已通过</span>',
+                'rejected': '<span class="badge bg-danger-subtle text-danger">已拒绝</span>',
+                'completed': '<span class="badge bg-info-subtle text-info">已完成</span>'
+            };
+            return map[status] || status;
+        }
+
+        function formatDateTime(dateTimeString) {
+            if (!dateTimeString || dateTimeString === 'null' || dateTimeString === 'undefined') return '-';
+            try {
+                const date = new Date(dateTimeString);
+                if (isNaN(date.getTime())) return '-';
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                const hours = String(date.getHours()).padStart(2, '0');
+                const minutes = String(date.getMinutes()).padStart(2, '0');
+                return `${year}-${month}-${day} ${hours}:${minutes}`;
+            } catch (e) {
+                return '-';
+            }
+        }
+
+        document.getElementById('statusFilter').addEventListener('change', loadAllVisitors);
+    </script>
+</body>
+</html>
